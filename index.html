@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ThingSpeak • Painel de Gráficos</title>
+  <meta name="color-scheme" content="dark light">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg: #0b1220;
+      --bg-soft: #0f172a;
+      --card: rgba(255,255,255,0.06);
+      --card-hover: rgba(255,255,255,0.12);
+      --text: #e6edf3;
+      --muted: #94a3b8;
+      --brand: #22d3ee;
+      --accent: #8b5cf6;
+      --ring: 0 0 0 2px #22d3ee80, 0 0 30px #22d3ee55;
+      --radius: 18px;
+    }
+    *{ box-sizing: border-box }
+    html,body{ height:100% }
+    body{
+      margin:0; font-family:"Plus Jakarta Sans", system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Arial;
+      background: radial-gradient(1200px 600px at 15% -10%, #0ea5e9 0%, transparent 55%),
+                  radial-gradient(1000px 500px at 85% 0%, #8b5cf6 0%, transparent 45%),
+                  var(--bg);
+      color:var(--text);
+    }
+    header{
+      position:sticky; top:0; z-index:10;
+      backdrop-filter:saturate(1.2) blur(10px);
+      background:linear-gradient(180deg, rgba(6,10,23,.9), rgba(6,10,23,.5) 70%, transparent);
+      border-bottom:1px solid #1f2937;
+    }
+    .container{ max-width:1200px; margin:0 auto; padding: clamp(16px, 2vw, 24px); }
+    .hero{ display:flex; gap:20px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+    .title{ font-size: clamp(20px, 3vw, 32px); font-weight:800; letter-spacing:.4px; }
+    .subtitle{ color:var(--muted); margin-top:6px; font-weight:600 }
+
+    .panel{
+      display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:12px;
+      background:var(--card); border:1px solid #1e293b; padding:12px; border-radius: var(--radius);
+    }
+    .panel label{ font-size:12px; color:var(--muted); }
+    .control{ display:flex; flex-direction:column; gap:6px; }
+    .input, select{ appearance:none; background:#0b1220; color:var(--text); border:1px solid #233047; border-radius:12px; padding:10px 12px; min-width: 160px; }
+    .input:focus, select:focus{ outline:none; box-shadow: var(--ring); border-color:#22d3ee; }
+    .btn{
+      background:linear-gradient(135deg, var(--brand), var(--accent)); color:#04101a; font-weight:800; border:none;
+      border-radius:12px; padding:12px 16px; cursor:pointer; letter-spacing:.3px; transition:.2s transform, .2s filter;
+    }
+    .btn:hover{ transform: translateY(-1px); filter: brightness(1.05); }
+
+    .grid{ display:grid; gap:16px; grid-template-columns: repeat(12, 1fr); margin-top:16px }
+    .card{
+      grid-column: span 12;
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border:1px solid #1f2937; border-radius: var(--radius); overflow:hidden; position:relative;
+      transition: .2s border-color, .2s background-color, .2s transform;
+    }
+    .card:hover{ border-color:#334155; background:var(--card-hover); transform: translateY(-1px); }
+    .card header{ position:initial; background:transparent; border:none }
+    .card-head{ display:flex; align-items:center; justify-content:space-between; padding:12px 14px; border-bottom:1px solid #1f2937; }
+    .card-title{ display:flex; gap:8px; align-items:center; font-weight:800 }
+    .chip{ font-size:12px; padding:4px 8px; border-radius:999px; background:#0b1220; border:1px solid #233047; color:#7dd3fc }
+    .card-body{ padding:0; }
+    iframe{ display:block; width:100%; min-height:250px; height:30vh; border:0 }
+
+    /* Responsive grid */
+    @media (min-width:640px){ .card{ grid-column: span 6 } }
+    @media (min-width:1024px){ .card{ grid-column: span 6 } }
+
+    footer{ opacity:.8; text-align:center; padding:28px 0; color:var(--muted) }
+    .hint{ font-size:12px; color:#a5b4fc; margin-top:8px }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="hero">
+        <div>
+          <div class="title">ThingSpeak Dashboard</div>
+          <div class="subtitle">Painel responsivo, bonito e tecnológico para incorporar gráficos do seu canal.</div>
+        </div>
+      </div>
+
+      <!-- Painel de controles -->
+      <div class="panel" role="group" aria-label="Controles do dashboard">
+        <div class="control">
+          <label for="channel">Channel ID</label>
+          <input id="channel" class="input" type="number" inputmode="numeric" value="3035838" disabled />
+        </div>
+        <div class="control">
+          <label for="apikey">Read API Key</label>
+          <input id="apikey" class="input" type="text" value="LT2DNXR0Z0WZWB02" disabled />
+        </div>
+        <div class="control">
+          <label for="range">Período</label>
+          <select id="range">
+            <option value="1">Últimas 24h</option>
+            <option value="3">Últimos 3 dias</option>
+            <option value="7" selected>Últimos 7 dias</option>
+            <option value="14">Últimos 14 dias</option>
+            <option value="30">Últimos 30 dias</option>
+            <option value="90">Últimos 90 dias</option>
+          </select>
+        </div>
+        <div class="control">
+          <label for="smooth">Média (minutos)</label>
+          <select id="smooth">
+            <option value="">Sem média</option>
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="30">30</option>
+            <option value="60">60</option>
+          </select>
+        </div>
+        <button class="btn" id="aplicar">Aplicar</button>
+        <div class="hint">Dica: edite os títulos dos cards clicando neles ✏️</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="grid" id="cards">
+      <article class="card" data-field="1" data-title="Field 1">
+        <div class="card-head">
+          <div class="card-title"><span class="chip">Campo 1</span><span class="js-title">Field 1</span></div>
+        </div>
+        <div class="card-body">
+          <iframe loading="lazy" title="Chart Field 1"></iframe>
+        </div>
+      </article>
+      <article class="card" data-field="2" data-title="Field 2">
+        <div class="card-head">
+          <div class="card-title"><span class="chip">Campo 2</span><span class="js-title">Field 2</span></div>
+        </div>
+        <div class="card-body">
+          <iframe loading="lazy" title="Chart Field 2"></iframe>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    Feito com ♥ para ThingSpeak • Ajuste os títulos clicando neles e edite o Channel ID acima.
+  </footer>
+
+  <script>
+    const qs = (s, el=document) => el.querySelector(s);
+    const qsa = (s, el=document) => [...el.querySelectorAll(s)];
+
+    const channel = "3035838";
+    const key = "LT2DNXR0Z0WZWB02";
+
+    const rangeSel = qs('#range');
+    const smoothSel = qs('#smooth');
+    const applyBtn = qs('#aplicar');
+
+    qsa('.card').forEach(card => {
+      const label = qs('.js-title', card);
+      label.addEventListener('click', () => {
+        const novo = prompt('Título para este gráfico:', label.textContent.trim());
+        if(novo){ label.textContent = novo; card.dataset.title = novo; atualizar(); }
+      });
+    });
+
+    function montarURL(channel, field, days, avg, key, title){
+      const params = new URLSearchParams({
+        dynamic: 'true',
+        days: String(days),
+        bgcolor: 'transparent',
+        color: 'white'
+      });
+      if (avg) params.set('average', String(avg));
+      if (key) params.set('api_key', key);
+      if (title) params.set('title', title);
+      return `https://thingspeak.com/channels/${channel}/charts/${field}?${params.toString()}`;
+    }
+
+    function atualizar(){
+      const days = rangeSel.value;
+      const avg = smoothSel.value;
+
+      qsa('#cards .card').forEach(card => {
+        const field = card.dataset.field;
+        const title = card.dataset.title || `Field ${field}`;
+        const url = montarURL(channel, field, days, avg, key, title);
+        const frame = qs('iframe', card);
+        if (frame.dataset.src !== url){
+          frame.dataset.src = url;
+          frame.src = url;
+        }
+      });
+    }
+
+    applyBtn.addEventListener('click', atualizar);
+    [rangeSel, smoothSel].forEach(el => el.addEventListener('change', atualizar));
+
+    atualizar();
+  </script>
+</body>
+</html>
